@@ -1,0 +1,11 @@
+{
+  "rates": {},
+  "records": [
+    {
+      "model": "unpriced",
+      "input_tokens": 100,
+      "cached_tokens": 0,
+      "output_tokens": 10
+    }
+  ]
+}

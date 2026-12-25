@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "ok": false,
+  "summary": {
+    "requests": 1,
+    "tokens": 110,
+    "known_cost_usd": "0",
+    "unknown_models": 1
+  },
+  "details": {
+    "model_costs_usd": {},
+    "missing_rates": [
+      "unpriced"
+    ],
+    "budget_exceeded": false
+  }
+}
