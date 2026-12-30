@@ -1,4 +1,4 @@
-"""Local-first project analysis and CLI."""
+"""Reconcile model usage from explicit prices without API calls."""
 
 from __future__ import annotations
 
@@ -43,6 +43,13 @@ def _object(pairs):
     return result
 
 
+def _finite_float(value):
+    parsed = float(value)
+    if not math.isfinite(parsed):
+        raise ValueError(f"number out of range: {value}")
+    return parsed
+
+
 def _constant(value):
     raise ValueError(f"invalid JSON constant: {value}")
 
@@ -52,6 +59,18 @@ TAGLINE = "Reconcile model usage from explicit prices without API calls."
 
 
 def analyze(data, base_dir):
+    """Use isolated decimal arithmetic. Refuse a rounded result at a budget boundary."""
+    from decimal import Context, DecimalException, Inexact, localcontext
+
+    try:
+        with localcontext(Context(prec=100)) as ctx:
+            ctx.traps[Inexact] = True
+            return _ledger(data)
+    except DecimalException as exc:
+        raise ValueError("cost calculation exceeds exact decimal range") from exc
+
+
+def _ledger(data):
     from decimal import Decimal, InvalidOperation
 
     def dec(x):
@@ -67,6 +86,16 @@ def analyze(data, base_dir):
     rr = rows(data, "records")
     if not isinstance(rates, dict):
         raise ValueError("rates must be mapping")
+    limits = {}
+    if "model_budgets_usd" in data:
+        declared = data["model_budgets_usd"]
+        if (
+            not isinstance(declared, dict)
+            or not declared
+            or any(not isinstance(k, str) or not k.strip() for k in declared)
+        ):
+            raise ValueError("model_budgets_usd requires named models")
+        limits = {key: dec(amount) for key, amount in declared.items()}
     total = Decimal(0)
     per = {}
     unknown = set()
@@ -89,7 +118,7 @@ def analyze(data, base_dir):
         total += cost
         per[m] = per.get(m, Decimal(0)) + cost
     budget = dec(data["budget_usd"]) if "budget_usd" in data else None
-    return report(
+    result = report(
         not unknown and (budget is None or total <= budget),
         {
             "requests": len(rr),
@@ -103,6 +132,26 @@ def analyze(data, base_dir):
             "budget_exceeded": budget is not None and total > budget,
         },
     )
+    if limits:
+        budgets = []
+        exceeded = 0
+        for model, limit in sorted(limits.items()):
+            spent = per.get(model, Decimal(0))
+            available = limit - spent if model not in unknown else None
+            over = available < 0 if available is not None else None
+            exceeded += over is True
+            budgets.append(
+                {
+                    "model": model,
+                    "budget_usd": str(limit),
+                    "remaining_usd": str(available) if available is not None else None,
+                    "exceeded": over,
+                }
+            )
+        result["details"]["model_budgets"] = budgets
+        result["summary"]["over_budget_models"] = exceeded
+        result["ok"] = result["ok"] and not exceeded
+    return result
 
 
 def main(argv=None):
@@ -116,12 +165,13 @@ def main(argv=None):
             ns.input.read_text(encoding="utf-8"),
             object_pairs_hook=_object,
             parse_constant=_constant,
+            parse_float=_finite_float,
         )
         if not isinstance(data, dict):
             raise ValueError("input must be JSON object")
         result = analyze(data, ns.input.parent)
         rendered = json.dumps(result, ensure_ascii=True, allow_nan=False, indent=2)
-    except (ValueError, KeyError, TypeError, OverflowError, OSError) as exc:
+    except (ValueError, KeyError, TypeError, ArithmeticError, OSError, RecursionError) as exc:
         print(f"input error: {exc}", file=sys.stderr)
         return 2
     if ns.json:

@@ -2,7 +2,7 @@
 
 <img src="assets/banner.svg" alt="TokenCostLedgerLab · Reconcile model usage from explicit prices without API calls." width="100%">
 
-**Reconcile model usage from explicit prices without API calls.**
+**Check model-level spending even when the overall usage budget passes.**
 
 <img src="assets/badges.svg" alt="Python 3.11+, no dependencies, v0.1.0, Ruff 0.17.8, 0BSD" height="22">
 
@@ -11,6 +11,28 @@
 [Quick start](#quick-start) · [Integration](#integration) · [Input and output](#input-and-output) · [CLI reference](#cli-reference) · [Development](#development)
 
 </div>
+
+**One-minute check** · Python 3.11+ · Run from the checkout · Standard library only
+
+The sample request costs USD 1.65 against an overall budget of USD 2.00. The local model has a separate USD 1.60 limit. Its remaining balance is −0.05 USD.
+
+```bash
+python tokencostledgerlab.py examples/budgets.json --json
+```
+
+[Input](examples/budgets.json) → [Full report](examples/budgets.report.json) · `REVIEW` · exit `1`.
+
+Reported `summary`
+
+```json
+{"requests":1,"tokens":1100000,"known_cost_usd":"1.65","unknown_models":0,"over_budget_models":1}
+```
+
+## Reading each model balance
+
+Map model IDs to nonnegative decimal strings in `model_budgets_usd`. In `details.model_budgets`, the balance is the model limit minus all priced requests for that model. Zero passes. A model with no requests keeps its full budget. If a used model has no rates, its balance and `exceeded` are null and the report requires review.
+
+The global and per-model checks are independent. Cached tokens are a subset of input. Arithmetic uses an isolated 100-digit decimal context and rejects inexact results instead of rounding across a budget boundary. Supply prices per million tokens. The example uses synthetic prices and excludes invoice adjustments.
 
 ## Why TokenCostLedgerLab?
 

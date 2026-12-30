@@ -1,0 +1,21 @@
+{
+  "rates": {
+    "local": {
+      "input": "2",
+      "cached": "0.5",
+      "output": "4"
+    }
+  },
+  "records": [
+    {
+      "model": "local",
+      "input_tokens": 1000000,
+      "cached_tokens": 500000,
+      "output_tokens": 100000
+    }
+  ],
+  "budget_usd": "2",
+  "model_budgets_usd": {
+    "local": "1.60"
+  }
+}

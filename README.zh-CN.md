@@ -2,7 +2,7 @@
 
 <img src="assets/banner.zh-CN.svg" alt="TokenCostLedgerLab · 使用用户提供的价格精确计算输入/缓存/输出费用；缺失价格显式报警" width="100%">
 
-**使用用户提供的价格精确计算输入/缓存/输出费用；缺失价格显式报警**
+**即使总预算未超，也能定位单个模型的超支。**
 
 <img src="assets/badges.zh-CN.svg" alt="Python 3.11+，零运行依赖，版本 0.1.0，Ruff 0.17.8，0BSD" height="22">
 
@@ -11,6 +11,28 @@
 [快速开始](#快速开始) · [集成示例](#集成示例) · [输入与输出](#输入与输出) · [命令行参考](#命令行参考) · [开发验证](#开发验证)
 
 </div>
+
+**一分钟试跑** · Python 3.11+ · 在仓库根目录运行 · 只需标准库
+
+样例请求费用为 1.65 美元，低于 2 美元的总预算。但本地模型单独限额为 1.60 美元，余额为 −0.05 美元。
+
+```bash
+python tokencostledgerlab.py examples/budgets.json --json
+```
+
+[输入](examples/budgets.json) → [完整报告](examples/budgets.report.json)，`REVIEW`，退出码 `1`。
+
+报告中的 `summary`
+
+```json
+{"requests":1,"tokens":1100000,"known_cost_usd":"1.65","unknown_models":0,"over_budget_models":1}
+```
+
+## 怎样核对各模型余额
+
+在 `model_budgets_usd` 中给每个模型填写非负十进制字符串。`details.model_budgets` 中的余额为该模型限额减去其已计价请求的总额。恰好为零时通过。没有请求的模型保留全部预算。若已使用的模型缺少费率，余额和 `exceeded` 均为 `null`，报告需要复核。
+
+总预算和逐模型预算独立检查。缓存词元已包含在输入中。计算使用独立的 100 位十进制上下文，无法精确表示时拒绝出具舍入后的判定。费率以每百万词元计。样例使用虚构价格，不含账单调整。
 
 ## 为什么用 TokenCostLedgerLab
 
