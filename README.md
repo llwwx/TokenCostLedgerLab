@@ -105,7 +105,7 @@ tokencostledgerlab examples/clean.json --json > report.json
 
 ## Input and output
 
-rates: model -> input/cached/output USD per million tokens (decimal strings). records: model, input_tokens, cached_tokens, output_tokens (nonnegative integers); optional budget_usd.
+Use decimal strings for `input`, `cached` and `output` prices in `rates`, in USD per million tokens for each model. Each entry in `records` supplies `model` and three nonnegative integers, `input_tokens`, `cached_tokens` and `output_tokens`. Set `budget_usd` to check an overall limit.
 
 The table describes [clean.json](examples/clean.json) and [flagged.json](examples/flagged.json). Counts in parentheses give collection sizes. A dash marks an omitted field.
 

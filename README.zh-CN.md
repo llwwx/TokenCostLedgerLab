@@ -62,7 +62,7 @@ tokencostledgerlab examples/flagged.json
 
 ## 工作原理
 
-rates 按模型提供 input、cached、output 每百万词元美元单价，用十进制字符串表示。records 记录非负整数词元数，缓存部分从输入中分出计价。可设 budget_usd。
+把已缓存输入、未缓存输入和输出分开计费。缺少模型费率时，报告会列出相应模型并要求复核。`known_cost_usd` 仅汇总可以计价的部分。
 
 ## 集成示例
 
@@ -105,7 +105,7 @@ tokencostledgerlab examples/clean.json --json > report.json
 
 ## 输入与输出
 
-输入为 UTF-8 JSON 对象。各字段的约束见上方工作原理。
+`rates` 按模型提供 `input`、`cached` 和 `output` 三种每百万词元美元单价，建议使用十进制字符串。`records` 的每项包含 `model` 和三个非负整数 `input_tokens`、`cached_tokens`、`output_tokens`。可用 `budget_usd` 指定总预算。
 
 下表列出 [clean.json](examples/clean.json) 和 [flagged.json](examples/flagged.json) 的字段。括号内为集合大小，横线表示该样例未提供此字段。
 
@@ -142,7 +142,7 @@ tokencostledgerlab [-h] [--version] [--json] input
 
 ## 适用范围与限制
 
-费率由调用方提供，不含税费或账单调整。
+单价由调用方提供，不查询服务商实时报价。估算不含税费、最低收费和账单中的专项调整。
 
 ## 开发验证
 
