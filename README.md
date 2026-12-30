@@ -1,20 +1,16 @@
-<div align="center">
-
-<img src="assets/banner.svg" alt="TokenCostLedgerLab · Reconcile model usage from explicit prices without API calls." width="100%">
-
-**Check model-level spending even when the overall usage budget passes.**
-
-<img src="assets/badges.svg" alt="Python 3.11+, no dependencies, v0.1.0, Ruff 0.17.8, 0BSD" height="22">
-
 **English** · [简体中文](README.zh-CN.md) · [Actions](https://github.com/llwwx/TokenCostLedgerLab/actions/workflows/ci.yml)
+
+<img src="assets/banner.svg" alt="TokenCostLedgerLab · Under budget, over the model cap" width="100%">
+
+**Calculate token costs from input, cached and output rates and flag overspending by model even when the total stays within budget.**
 
 [Quick start](#quick-start) · [Integration](#integration) · [Input and output](#input-and-output) · [CLI reference](#cli-reference) · [Development](#development)
 
-</div>
-
-**One-minute check** · Python 3.11+ · Run from the checkout · Standard library only
+## One-minute demo
 
 The sample request costs USD 1.65 against an overall budget of USD 2.00. The local model has a separate USD 1.60 limit. Its remaining balance is −0.05 USD.
+
+From the checkout with Python 3.11 or later
 
 ```bash
 python tokencostledgerlab.py examples/budgets.json --json
@@ -22,11 +18,20 @@ python tokencostledgerlab.py examples/budgets.json --json
 
 [Input](examples/budgets.json) → [Full report](examples/budgets.report.json) · `REVIEW` · exit `1`.
 
+<img src="assets/concept.svg" alt="The local model costs USD 1.65. That leaves USD 0.35 overall and exceeds its own limit by USD 0.05." width="100%">
+
+> Check the model allowance separately. Cached input is part of the input total and must be charged at its own rate only once.
+
+<details>
+<summary>Inspect the JSON example</summary>
+
 Reported `summary`
 
 ```json
 {"requests":1,"tokens":1100000,"known_cost_usd":"1.65","unknown_models":0,"over_budget_models":1}
 ```
+
+</details>
 
 ## Reading each model balance
 
@@ -40,7 +45,9 @@ The global and per-model checks are independent. Cached tokens are a subset of i
 - A model lacks a rate.
 - A batch crosses the spending limit.
 
-<img src="assets/concept.svg" alt="Compare clean and flagged examples · unknown_models" width="100%">
+## How it works
+
+An API budget audit should distinguish cached input, uncached input and output and expose unknown rates instead of silently charging zero.
 
 ## Quick start
 
@@ -58,11 +65,7 @@ The next command intentionally exits with code 1. Inspect the report to see why 
 tokencostledgerlab examples/flagged.json
 ```
 
-<img src="assets/demo.svg" alt="TokenCostLedgerLab terminal output for both fixtures, exit codes 0 and 1" width="100%">
-
-## How it works
-
-An API budget audit should distinguish cached input, uncached input and output and expose unknown rates instead of silently charging zero.
+<img src="assets/demo.svg" alt="TokenCostLedgerLab terminal runs, clean.json exits 0 and flagged.json exits 1" width="100%">
 
 ## Integration
 
@@ -145,6 +148,8 @@ Use `--json` for structured output, `--version` for the installed version and `-
 Uses user-provided rates, not live vendor pricing. Omits taxes, minimum charges and bill-specific adjustments.
 
 ## Development
+
+<img src="assets/badges.svg" alt="Python 3.11+, standard library, v0.1.0, 0BSD" width="490">
 
 The [workflow](.github/workflows/ci.yml) checks Python 3.11 and 3.12 on Linux, Windows and macOS. In a fresh environment, run these commands from the repository root in Bash.
 
